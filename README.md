@@ -12,13 +12,14 @@
 
 ## What it does
 
-Launching a token needs more than an ERC-20. Teams also need to lock allocations for founders and investors, and give holders a reason to hold. This suite covers the three contracts almost every launch needs:
+Launching a token needs more than an ERC-20. Teams also need to lock allocations for founders and investors, and give holders a reason to hold. This suite covers the three contracts almost every launch needs, plus a faucet that powers the live demo:
 
 | Contract | Purpose | Key features |
 |---|---|---|
 | [`MeridianToken`](src/MeridianToken.sol) | The token (MRD) | Fixed 1B supply, no mint function, no owner · EIP-2612 gasless approvals · burnable · ERC-5805 voting power (DAO-ready) |
 | [`TokenVesting`](src/TokenVesting.sol) | Lock team, advisor and investor allocations | Unlimited schedules per beneficiary · cliff + linear unlock · optional revocation that never touches already-vested tokens · fully funded at creation |
 | [`StakingRewards`](src/StakingRewards.sol) | Reward long-term holders | Pro-rata, per-second reward streaming · top-ups mid-period · pause new stakes without ever locking withdrawals |
+| [`MeridianFaucet`](src/MeridianFaucet.sol) | Let anyone try the live demo | 1,000 test MRD per address per day · relayer-sponsored gas so a brand-new wallet starts from zero · on-chain cooldown · pausable |
 
 ## Architecture
 
@@ -31,6 +32,9 @@ flowchart LR
     U[Holders] -->|stake / withdraw| S
     S -->|getReward| U
     MRD -. delegate votes .-> G[Future DAO Governor]
+    T -->|fund MRD + ETH| F[MeridianFaucet]
+    R[Relayer backend] -->|claimFor| F
+    F -->|test MRD + gas| U
 ```
 
 ## Design decisions
@@ -41,6 +45,7 @@ flowchart LR
 - **Exit is always open.** Pausing staking blocks new deposits only. `withdraw`, `getReward` and `exit` never pause.
 - **Same-token staking is safe.** Rewards are pulled in at `notifyRewardAmount`, and the reward rate rounds down, so the pool stays solvent even when the staking and reward token are the same (fuzz-tested).
 - **Timestamp voting clock (ERC-6372).** Voting checkpoints behave the same on Ethereum and on Layer 2 networks with irregular block times.
+- **Gasless onboarding for the demo.** The dApp's backend relayer calls `claimFor`, paying the gas and sending a small ETH drip with the test tokens, so visitors need only a wallet. The drip is skipped for wallets that already have gas, and the cooldown is enforced on-chain, not by the server.
 - **2-step ownership.** Admin rights move only after the new owner accepts, which prevents losing control through a typo.
 - **Custom errors and events everywhere,** for cheaper reverts and easy indexing by front-ends and subgraphs.
 
@@ -57,7 +62,8 @@ The test suite covers:
 - **Token:** supply, burning, EIP-2612 permit signatures, delegation, historical vote lookups
 - **Vesting:** cliff boundaries, linear unlock math, multiple releases, revocation at any point, access control
 - **Staking:** sole and pro-rata distribution, late joiners, mid-period top-ups, pause behaviour, admin guards
-- **Fuzz properties:** vested amount is monotonic and capped · vesting contract balance always equals `totalLocked` · staking pool never owes more than it was funded
+- **Faucet:** self and relayed claims, gas-drip rules, shared cooldown, empty-faucet handling, reentrancy attempt, admin guards
+- **Fuzz properties:** vested amount is monotonic and capped · vesting contract balance always equals `totalLocked` · staking pool never owes more than it was funded · faucet allows one claim per address per cooldown
 
 ## Quick start
 
@@ -86,6 +92,8 @@ forge script script/Deploy.s.sol \
 
 By default the script also seeds demo data (two vesting schedules and a 30-day reward period) so the dashboard has data right away. Set `SEED_DEMO=false` to skip it.
 
+The demo faucet is deployed separately with `script/DeployFaucet.s.sol` (set `MRD_TOKEN` and `RELAYER_ADDRESS`).
+
 ## Deployments (Base Sepolia)
 
 | Contract | Address |
@@ -93,6 +101,7 @@ By default the script also seeds demo data (two vesting schedules and a 30-day r
 | MeridianToken | [`0xc4C6bB3A0659810ed28554C0Db256304f089E8C7`](https://sepolia.basescan.org/address/0xc4C6bB3A0659810ed28554C0Db256304f089E8C7#code) |
 | TokenVesting | [`0xb7B37121b58Ef300F177332Df8BCad7e4B9637C3`](https://sepolia.basescan.org/address/0xb7B37121b58Ef300F177332Df8BCad7e4B9637C3#code) |
 | StakingRewards | [`0xCab9fe052d410ac9007641938E9e43a9Fbd1F60D`](https://sepolia.basescan.org/address/0xCab9fe052d410ac9007641938E9e43a9Fbd1F60D#code) |
+| MeridianFaucet | [`0xE3290c8360127F1ac7e90660DE501167D249942d`](https://sepolia.basescan.org/address/0xE3290c8360127F1ac7e90660DE501167D249942d#code) |
 
 ## Security notes
 
