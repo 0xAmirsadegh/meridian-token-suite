@@ -90,9 +90,9 @@ By default the script also seeds demo data (two vesting schedules and a 30-day r
 
 | Contract | Address |
 |---|---|
-| MeridianToken | `0x…` |
-| TokenVesting | `0x…` |
-| StakingRewards | `0x…` |
+| MeridianToken | [`0xc4C6bB3A0659810ed28554C0Db256304f089E8C7`](https://sepolia.basescan.org/address/0xc4C6bB3A0659810ed28554C0Db256304f089E8C7#code) |
+| TokenVesting | [`0xb7B37121b58Ef300F177332Df8BCad7e4B9637C3`](https://sepolia.basescan.org/address/0xb7B37121b58Ef300F177332Df8BCad7e4B9637C3#code) |
+| StakingRewards | [`0xCab9fe052d410ac9007641938E9e43a9Fbd1F60D`](https://sepolia.basescan.org/address/0xCab9fe052d410ac9007641938E9e43a9Fbd1F60D#code) |
 
 ## Security notes
 

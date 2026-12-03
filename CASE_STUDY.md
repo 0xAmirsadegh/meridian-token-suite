@@ -20,7 +20,7 @@ A complete, tested launch kit of three contracts designed together:
 - 37 unit and fuzz tests covering the key safety properties (solvency, vesting caps, balance accounting)
 - CI pipeline on every commit: formatting, build, tests, gas report
 - One-command deployment with contract verification on the block explorer
-- Deployed and verified on Base Sepolia testnet *(add explorer links after deployment)*
+- Deployed and verified on Base Sepolia testnet: [MeridianToken](https://sepolia.basescan.org/address/0xc4C6bB3A0659810ed28554C0Db256304f089E8C7#code) · [TokenVesting](https://sepolia.basescan.org/address/0xb7B37121b58Ef300F177332Df8BCad7e4B9637C3#code) · [StakingRewards](https://sepolia.basescan.org/address/0xCab9fe052d410ac9007641938E9e43a9Fbd1F60D#code)
 - Demo dashboard for staking, vesting progress and voting power *(add link when live)*
 
 ## Tech stack
