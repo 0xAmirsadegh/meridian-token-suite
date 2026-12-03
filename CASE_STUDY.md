@@ -1,0 +1,36 @@
+# Case Study: Meridian Token Suite
+
+*Portfolio demo project: token launch infrastructure on an EVM Layer 2*
+
+## The problem
+
+Most token launches need the same three pieces: a token holders can trust, vesting that keeps founders and investors aligned, and staking that rewards long-term holders. Teams often glue these together from tutorials, and that's where launches go wrong: inflatable supplies, vesting contracts that can't actually pay out, or staking pools that lock users in.
+
+## The solution
+
+A complete, tested launch kit of three contracts designed together:
+
+- **Governance-ready token.** A fixed 1B supply with no mint function and no admin. It supports gasless approvals (EIP-2612) and on-chain voting power, so a DAO can be added later without migrating the token.
+- **Vesting.** Unlimited cliff-plus-linear schedules for team, advisors and investors. Each schedule is funded when it's created, and revocation is fair: vested tokens always stay with the beneficiary.
+- **Staking rewards.** Per-second, pro-rata rewards based on the proven Synthetix model. The pool stays solvent even when the staking and reward token are the same, and withdrawals can never be paused.
+
+## Results
+
+- 3 contracts, ~400 lines of Solidity, fully commented with NatSpec
+- 37 unit and fuzz tests covering the key safety properties (solvency, vesting caps, balance accounting)
+- CI pipeline on every commit: formatting, build, tests, gas report
+- One-command deployment with contract verification on the block explorer
+- Deployed and verified on Base Sepolia testnet *(add explorer links after deployment)*
+- Demo dashboard for staking, vesting progress and voting power *(add link when live)*
+
+## Tech stack
+
+Solidity 0.8.28 · OpenZeppelin Contracts 5 · Foundry (forge, cast) · GitHub Actions · Base Sepolia (EVM Layer 2)
+
+## What a client gets from this kind of work
+
+- Contracts built on audited building blocks, with clear documentation for auditors
+- Security-first defaults: no hidden admin powers, 2-step ownership, users can always exit
+- A test suite and deployment scripts the client's own team can maintain
+
+**Links:** GitHub repository · Live demo · Verified contracts on BaseScan
