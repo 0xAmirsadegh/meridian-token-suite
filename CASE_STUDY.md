@@ -22,11 +22,11 @@ A complete, tested launch kit of three contracts designed together:
 - CI pipeline on every commit: formatting, build, tests, gas report
 - One-command deployment with contract verification on the block explorer
 - Deployed and verified on Base Sepolia testnet: [MeridianToken](https://sepolia.basescan.org/address/0xc4C6bB3A0659810ed28554C0Db256304f089E8C7#code) · [TokenVesting](https://sepolia.basescan.org/address/0xb7B37121b58Ef300F177332Df8BCad7e4B9637C3#code) · [StakingRewards](https://sepolia.basescan.org/address/0xCab9fe052d410ac9007641938E9e43a9Fbd1F60D#code) · [MeridianFaucet](https://sepolia.basescan.org/address/0xE3290c8360127F1ac7e90660DE501167D249942d#code)
-- Demo dashboard for staking, vesting progress and voting power *(add link when live)*
+- Live demo dApp at https://meridian-token-suite.netlify.app: get test tokens with gas included, stake, and watch rewards tick up every second
 
 ## Tech stack
 
-Solidity 0.8.28 · OpenZeppelin Contracts 5 · Foundry (forge, cast) · GitHub Actions · Base Sepolia (EVM Layer 2)
+Solidity 0.8.28 · OpenZeppelin Contracts 5 · Foundry (forge, cast) · React · TypeScript · wagmi · viem · Netlify Functions · GitHub Actions · Base Sepolia (EVM Layer 2)
 
 ## What a client gets from this kind of work
 
@@ -34,4 +34,4 @@ Solidity 0.8.28 · OpenZeppelin Contracts 5 · Foundry (forge, cast) · GitHub A
 - Security-first defaults: no hidden admin powers, 2-step ownership, users can always exit
 - A test suite and deployment scripts the client's own team can maintain
 
-**Links:** GitHub repository · Live demo · Verified contracts on BaseScan
+**Links:** Live demo: https://meridian-token-suite.netlify.app · Source code: https://github.com/0xAmirsadegh/meridian-token-suite

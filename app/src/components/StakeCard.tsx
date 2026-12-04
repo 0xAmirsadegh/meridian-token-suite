@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { formatUnits, parseUnits } from "viem";
-import { useAccount, useReadContracts, useWriteContract } from "wagmi";
+import { useAccount, useReadContracts } from "wagmi";
 import { ADDRESSES, staking, token } from "../contracts";
 import { fmt } from "../format";
 import { useTx } from "../useTx";
+import { useWrite } from "../useWrite";
 import { TxStatus } from "./TxStatus";
 
 function parseAmount(value: string): bigint {
@@ -16,7 +17,7 @@ function parseAmount(value: string): bigint {
 
 export function StakeCard() {
   const { address } = useAccount();
-  const { writeContractAsync } = useWriteContract();
+  const write = useWrite();
   const approveTx = useTx();
   const stakeTx = useTx();
   const [amount, setAmount] = useState("");
@@ -40,11 +41,11 @@ export function StakeCard() {
   }, [stakeTx.done]);
 
   function approve() {
-    approveTx.run(() => writeContractAsync({ ...token, functionName: "approve", args: [ADDRESSES.staking, value] }));
+    approveTx.run(() => write({ ...token, functionName: "approve", args: [ADDRESSES.staking, value] }));
   }
 
   function stake() {
-    stakeTx.run(() => writeContractAsync({ ...staking, functionName: "stake", args: [value] }));
+    stakeTx.run(() => write({ ...staking, functionName: "stake", args: [value] }));
   }
 
   const busy = approveTx.busy || stakeTx.busy;

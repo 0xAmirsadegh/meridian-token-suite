@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { useAccount, useBalance, useReadContracts, useWriteContract } from "wagmi";
+import { useAccount, useBalance, useReadContracts } from "wagmi";
+import { useQueryClient } from "@tanstack/react-query";
 import { faucet, token } from "../contracts";
 import { duration, fmt } from "../format";
 import { useNow } from "../useNow";
 import { useTx } from "../useTx";
+import { useWrite } from "../useWrite";
 import { TxStatus } from "./TxStatus";
 
 type Hash = `0x${string}`;
@@ -12,8 +14,9 @@ export function FaucetCard() {
   const { address } = useAccount();
   const now = Math.floor(useNow(1000) / 1000);
   const tx = useTx();
-  const { writeContractAsync } = useWriteContract();
+  const write = useWrite();
   const [relayFailed, setRelayFailed] = useState(false);
+  const queryClient = useQueryClient();
 
   const { data } = useReadContracts({
     contracts: [
@@ -31,23 +34,48 @@ export function FaucetCard() {
   const waiting = nextClaimAt > now;
   const hasGas = (ethBalance?.value ?? 0n) > 0n;
 
+  async function postClaim() {
+    const res = await fetch("/api/claim", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ address }),
+    });
+    const body = (await res.json().catch(() => ({}))) as { hash?: Hash; error?: string };
+    return { res, body };
+  }
+
+  // Calls the relayer. A network blip (request never answered) is retried once; if that first
+  // request did reach the relayer, the retry sees the on-chain cooldown and we say so plainly.
+  async function requestClaim(): Promise<Hash> {
+    let result: Awaited<ReturnType<typeof postClaim>>;
+    try {
+      result = await postClaim();
+    } catch {
+      await new Promise((r) => setTimeout(r, 1500));
+      try {
+        result = await postClaim();
+      } catch {
+        throw new Error("Couldn't reach the faucet service. Check your connection and try again.");
+      }
+      if (result.res.status === 429) {
+        setTimeout(() => queryClient.invalidateQueries(), 4000);
+        throw new Error("Your claim is already on its way. Your balance will update in a few seconds.");
+      }
+    }
+    if (!result.res.ok || !result.body.hash) {
+      throw new Error(result.body.error ?? `Faucet service unavailable (${result.res.status}).`);
+    }
+    return result.body.hash;
+  }
+
   async function claimGasless() {
     setRelayFailed(false);
-    const hash = await tx.run(async () => {
-      const res = await fetch("/api/claim", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ address }),
-      });
-      const body = (await res.json().catch(() => ({}))) as { hash?: Hash; error?: string };
-      if (!res.ok || !body.hash) throw new Error(body.error ?? `Faucet service unavailable (${res.status}).`);
-      return body.hash;
-    });
+    const hash = await tx.run(requestClaim);
     if (!hash) setRelayFailed(true);
   }
 
   function claimSelf() {
-    tx.run(() => writeContractAsync({ ...faucet, functionName: "claim" }));
+    tx.run(() => write({ ...faucet, functionName: "claim" }));
   }
 
   return (

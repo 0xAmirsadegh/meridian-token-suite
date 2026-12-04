@@ -6,6 +6,8 @@
 ![Solidity](https://img.shields.io/badge/Solidity-0.8.28-363636)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
+**Live demo: [meridian-token-suite.netlify.app](https://meridian-token-suite.netlify.app)**. Connect any browser wallet, get test tokens with gas included, stake and watch rewards stream in real time.
+
 > Demo project. Deployed on Base Sepolia testnet for demonstration only. Not audited; do not use with real funds without an independent security review.
 
 ---
@@ -35,6 +37,20 @@ flowchart LR
     T -->|fund MRD + ETH| F[MeridianFaucet]
     R[Relayer backend] -->|claimFor| F
     F -->|test MRD + gas| U
+```
+
+## Live demo dApp
+
+The [`app/`](app) folder holds the front-end, deployed on Netlify.
+
+- **Stack:** React, TypeScript, Vite, wagmi and viem. Browser wallets are discovered automatically through EIP-6963.
+- **Gasless onboarding:** a Netlify Function ([`app/netlify/functions/claim.ts`](app/netlify/functions/claim.ts)) acts as the relayer. It calls `MeridianFaucet.claimFor`, so a brand-new wallet with zero ETH receives test MRD plus enough gas for its next transactions. The relayer key lives only in Netlify's environment variables.
+- **Live numbers:** stats, positions and vesting timelines are read directly from the contracts. Earned rewards are extrapolated client-side between refreshes with the contract's own formula, so they visibly tick every 100 ms.
+- **Resilient RPC:** reads, gas estimation and the relayer use a fallback list of public Base Sepolia RPCs, so one throttled provider (or a slow RPC configured inside a visitor's wallet) doesn't break the demo.
+- **Safe defaults:** exact-amount approvals (no unlimited allowances), clear transaction states, and one automatic retry if the relayer request hits a network error.
+
+```bash
+cd app && npm install && npm run dev
 ```
 
 ## Design decisions

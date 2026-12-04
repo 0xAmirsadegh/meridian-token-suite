@@ -1,13 +1,14 @@
 import { zeroAddress } from "viem";
-import { useAccount, useReadContracts, useWriteContract } from "wagmi";
+import { useAccount, useReadContracts } from "wagmi";
 import { token } from "../contracts";
 import { fmt, shortAddress } from "../format";
 import { useTx } from "../useTx";
+import { useWrite } from "../useWrite";
 import { TxStatus } from "./TxStatus";
 
 export function VotingCard() {
   const { address } = useAccount();
-  const { writeContractAsync } = useWriteContract();
+  const write = useWrite();
   const tx = useTx();
 
   const { data } = useReadContracts({
@@ -27,7 +28,7 @@ export function VotingCard() {
 
   function activate() {
     if (!address) return;
-    tx.run(() => writeContractAsync({ ...token, functionName: "delegate", args: [address] }));
+    tx.run(() => write({ ...token, functionName: "delegate", args: [address] }));
   }
 
   return (

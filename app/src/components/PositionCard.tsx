@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { formatUnits, parseUnits } from "viem";
-import { useAccount, useReadContracts, useWriteContract } from "wagmi";
+import { useAccount, useReadContracts } from "wagmi";
 import { staking } from "../contracts";
 import { fmt } from "../format";
 import { useNow } from "../useNow";
 import { useTx } from "../useTx";
+import { useWrite } from "../useWrite";
 import { TxStatus } from "./TxStatus";
 
 export function PositionCard() {
   const { address } = useAccount();
-  const { writeContractAsync } = useWriteContract();
+  const write = useWrite();
   const claimTx = useTx();
   const withdrawTx = useTx();
   const nowMs = useNow(100);
@@ -39,7 +40,7 @@ export function PositionCard() {
   const elapsedMs = BigInt(Math.max(0, Math.floor(to - from)));
   const live = totalStaked > 0n ? earned + (staked * rewardRate * elapsedMs) / (totalStaked * 1000n) : earned;
 
-  const share = totalStaked > 0n ? Number((staked * 10_000n) / totalStaked) / 100 : 0;
+  const share = totalStaked > 0n ? Number((staked * 1_000_000n) / totalStaked) / 10_000 : 0;
   const perDay = totalStaked > 0n && nowMs < periodFinishMs ? (staked * rewardRate * 86_400n) / totalStaked : 0n;
 
   let withdrawValue = 0n;
@@ -51,15 +52,15 @@ export function PositionCard() {
   const tooMuch = withdrawValue > staked;
 
   function claim() {
-    claimTx.run(() => writeContractAsync({ ...staking, functionName: "getReward" }));
+    claimTx.run(() => write({ ...staking, functionName: "getReward" }));
   }
 
   function withdraw() {
-    withdrawTx.run(() => writeContractAsync({ ...staking, functionName: "withdraw", args: [withdrawValue] }));
+    withdrawTx.run(() => write({ ...staking, functionName: "withdraw", args: [withdrawValue] }));
   }
 
   function exit() {
-    withdrawTx.run(() => writeContractAsync({ ...staking, functionName: "exit" }));
+    withdrawTx.run(() => write({ ...staking, functionName: "exit" }));
   }
 
   return (

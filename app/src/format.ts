@@ -46,5 +46,8 @@ export function errorMessage(error: unknown): string {
   const e = error as { shortMessage?: string; message?: string };
   const msg = e.shortMessage ?? e.message ?? String(error);
   if (/user rejected|denied/i.test(msg)) return "Transaction cancelled in wallet.";
+  if (/timeout|timed out|failed to fetch|http request failed|rpc request failed|rate limit|429|upgrade to paid/i.test(msg)) {
+    return "The network is busy right now. Please try again in a few seconds.";
+  }
   return msg.split("\n")[0];
 }

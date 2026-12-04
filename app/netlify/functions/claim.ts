@@ -1,10 +1,11 @@
 // Relayer endpoint: POST /api/claim { "address": "0x..." }
 // Pays the gas for faucet.claimFor(address), which sends test MRD plus a small ETH drip.
 // The one-claim-per-day limit lives in the contract, so this function cannot be used to bypass it.
-import { createPublicClient, createWalletClient, getAddress, http, isAddress, type Hex } from "viem";
+import { createPublicClient, createWalletClient, fallback, getAddress, http, isAddress, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { baseSepolia } from "viem/chains";
 import { ADDRESSES, faucetAbi } from "../../src/contracts";
+import { RPC_URLS } from "../../src/rpc";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -31,7 +32,9 @@ export default async (req: Request) => {
 
   const recipient = getAddress(address);
   const account = privateKeyToAccount((key.startsWith("0x") ? key : `0x${key}`) as Hex);
-  const transport = http(process.env.RPC_URL || "https://sepolia.base.org");
+  // Optional private RPC first (RPC_URL env var), then the public fallback list.
+  const urls = [process.env.RPC_URL, ...RPC_URLS].filter((u): u is string => !!u);
+  const transport = fallback(urls.map((url) => http(url, { timeout: 8_000, retryCount: 1 })));
   const publicClient = createPublicClient({ chain: baseSepolia, transport });
   const walletClient = createWalletClient({ account, chain: baseSepolia, transport });
 
