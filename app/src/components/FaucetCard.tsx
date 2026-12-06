@@ -7,6 +7,7 @@ import { useNow } from "../useNow";
 import { useTx } from "../useTx";
 import { useWrite } from "../useWrite";
 import { TxStatus } from "./TxStatus";
+import { AddTokenButton } from "./AddTokenButton";
 
 type Hash = `0x${string}`;
 
@@ -101,6 +102,7 @@ export function FaucetCard() {
           <dd>{ethBalance ? Number(ethBalance.formatted).toLocaleString("en-US", { maximumFractionDigits: 5 }) : "—"}</dd>
         </div>
       </dl>
+      <AddTokenButton address={token.address} symbol="MRD" />
 
       <button className="btn btn-primary btn-block" onClick={claimGasless} disabled={tx.busy || waiting || !address}>
         {tx.busy ? "Sending…" : waiting ? `Next claim in ${duration(nextClaimAt - now)}` : "Get 1,000 test MRD · gas included"}

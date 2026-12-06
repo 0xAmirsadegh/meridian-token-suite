@@ -197,3 +197,8 @@ h1, h2, h3, p { margin: 0; }
   .network-pill { display: none; }
   .hero { padding-top: 32px; }
 }
+
+.link-btn { align-self: flex-start; min-height: 32px; padding: 0; border: 0; background: none; color: var(--accent); font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1.3; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-btn:hover:not(:disabled) { color: var(--accent-strong); }
+.link-btn:disabled { cursor: default; text-decoration: none; opacity: 0.85; }
+.link-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
